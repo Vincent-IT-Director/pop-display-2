@@ -41,7 +41,6 @@
     overflow-x:hidden;
   }
 
-  /* ---------- header ---------- */
   header{
     display:flex;
     align-items:center;
@@ -74,7 +73,6 @@
     background:rgba(22,188,203,.08);
   }
 
-  /* ---------- player ---------- */
   main{
     flex:1 1 auto;
     display:flex;
@@ -109,7 +107,7 @@
   .veil{
     position:absolute;inset:0;
     display:flex;flex-direction:column;align-items:center;justify-content:center;
-    gap:16px;
+    gap:14px;
     background:linear-gradient(180deg,rgba(0,0,0,.28),rgba(0,0,0,.52));
     transition:opacity .32s ease, visibility .32s ease;
     cursor:pointer;
@@ -142,7 +140,29 @@
     text-shadow:0 1px 8px rgba(0,0,0,.6);
   }
 
-  /* ---------- footer ---------- */
+  /* 缓冲进度条 */
+  .loadwrap{
+    width:180px;
+    display:flex;flex-direction:column;align-items:center;gap:6px;
+  }
+  .track{
+    width:100%;height:3px;border-radius:99px;
+    background:rgba(255,255,255,.22);
+    overflow:hidden;
+  }
+  .bar{
+    height:100%;width:0%;
+    background:var(--teal);
+    border-radius:99px;
+    transition:width .25s linear;
+  }
+  .bar.done{background:#3ecf8e}
+  .pct{
+    font-size:10.5px;letter-spacing:.1em;
+    color:rgba(232,246,247,.7);
+    font-variant-numeric:tabular-nums;
+  }
+
   footer{
     flex:0 0 auto;
     display:flex;align-items:center;justify-content:center;
@@ -183,7 +203,6 @@
 
   <header>
     <div class="brand">
-      <!-- 换成真实 LOGO：把 .mark 整块替换为 <img src="logo.png" alt="logo" style="height:34px"> -->
       <div class="mark">R</div>
       <div>
         <div class="name">REAL PACKAGING</div>
@@ -200,67 +219,148 @@
              webkit-playsinline
              x5-playsinline
              x5-video-player-type="h5"
-             preload="metadata"
+             preload="auto"
              poster="poster.jpg"
              controls
-             controlsList="nodownload">
-        <source src="video.mp4" type="video/mp4" />
-      </video>
+             controlsList="nodownload"></video>
 
       <div class="veil" id="veil">
         <button class="playbtn" id="play" aria-label="Play video">
           <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
         </button>
-        <div class="hint">Tap to play</div>
+        <div class="hint" id="hint">Tap to play</div>
+        <div class="loadwrap">
+          <div class="track"><div class="bar" id="bar"></div></div>
+          <div class="pct" id="pct">loading 0%</div>
+        </div>
       </div>
 
       <div class="fallback" id="fallback">
         <div>Your browser can't play this video inline.</div>
-        <div><a href="video.mp4" download>Tap here to download the MP4</a></div>
+        <div><a href="fallback.mp4" download>Tap here to download the MP4</a></div>
       </div>
     </div>
   </main>
 
   <footer>
-    <a href="video.mp4" download>Download video</a>
+    <a href="fallback.mp4" download>Download video</a>
     <span class="sep">·</span>
-    <!-- 改成你的邮箱 -->
     <a href="mailto:sales@realpkg.com">sales@realpkg.com</a>
     <span class="sep">·</span>
     <a href="https://www.realpkg.com" target="_blank" rel="noopener">realpkg.com</a>
   </footer>
 
+<script src="hls.light.min.js"></script>
 <script>
 (function () {
   var v        = document.getElementById('v');
   var veil     = document.getElementById('veil');
   var frame    = document.getElementById('frame');
   var fallback = document.getElementById('fallback');
+  var bar      = document.getElementById('bar');
+  var pct      = document.getElementById('pct');
+  var hint     = document.getElementById('hint');
 
-  // 点击任意遮罩区域都能播（不只是按钮）
+  var HLS_SRC = 'hls/index.m3u8';
+  var MP4_SRC = 'fallback.mp4';
+  var hls = null;
+  var started = false;
+  var timer = null;
+
+  function updateProgress() {
+    var d = v.duration;
+    if (d && isFinite(d) && v.buffered && v.buffered.length) {
+      var end = v.buffered.end(v.buffered.length - 1);
+      var p = Math.max(0, Math.min(100, (end / d) * 100));
+      bar.style.width = p + '%';
+      if (p >= 98) {
+        bar.classList.add('done');
+        pct.textContent = 'ready';
+        hint.textContent = 'Tap to play';
+        if (timer) { clearInterval(timer); timer = null; }
+      } else {
+        pct.textContent = 'loading ' + Math.round(p) + '%';
+      }
+    }
+  }
+
+  function watchBuffer() {
+    if (timer) return;
+    timer = setInterval(function () {
+      if (started) { clearInterval(timer); timer = null; return; }
+      updateProgress();
+    }, 300);
+  }
+
+  function useMp4() {
+    if (hls) { try { hls.destroy(); } catch (e) {} hls = null; }
+    v.src = MP4_SRC;
+    v.load();
+  }
+
+  function init() {
+    var nativeHls = v.canPlayType('application/vnd.apple.mpegurl') !== '';
+
+    if (nativeHls) {                  // iOS / Safari 原生支持 HLS
+      v.src = HLS_SRC;
+      v.load();
+      return;
+    }
+    if (window.Hls && window.Hls.isSupported()) {
+      hls = new window.Hls({
+        enableWorker: true,
+        lowLatencyMode: false,
+        maxBufferLength: 24,
+        maxMaxBufferLength: 36,
+        backBufferLength: 10,
+        manifestLoadingMaxRetry: 3,
+        fragLoadingMaxRetry: 4
+      });
+      hls.loadSource(HLS_SRC);
+      hls.attachMedia(v);
+      hls.on(window.Hls.Events.MANIFEST_PARSED, function () { watchBuffer(); });
+      hls.on(window.Hls.Events.ERROR, function (evt, data) {
+        if (data && data.fatal) { useMp4(); }
+      });
+      return;
+    }
+    useMp4();                         // 老浏览器：直接给 MP4
+  }
+
   veil.addEventListener('click', function () {
     var p = v.play();
-    if (p && p.catch) p.catch(function () { /* 自动播放被拦截时忽略 */ });
+    if (p && p.catch) p.catch(function () {});
   });
 
-  v.addEventListener('play',  function () { veil.classList.add('hide'); });
-  v.addEventListener('ended', function () { veil.classList.remove('hide'); });
+  v.addEventListener('play', function () {
+    started = true;
+    veil.classList.add('hide');
+    if (timer) { clearInterval(timer); timer = null; }
+  });
+  v.addEventListener('ended', function () {
+    started = false;
+    veil.classList.remove('hide');
+    hint.textContent = 'Replay';
+  });
 
-  // 竖屏视频自动切换画面比例，避免大片黑边
   v.addEventListener('loadedmetadata', function () {
     if (v.videoHeight > v.videoWidth) frame.classList.add('portrait');
   });
 
-  // 编码不兼容 / 文件缺失时的兜底
-  v.addEventListener('error', function () {
+  v.addEventListener('progress', updateProgress);
+  v.addEventListener('canplay', function () { hint.textContent = 'Tap to play'; });
+
+  var shown = false;
+  function showFallback() {
+    if (shown) return;
+    shown = true;
     veil.classList.add('hide');
     fallback.classList.add('show');
-  });
-  var src = v.querySelector('source');
-  if (src) src.addEventListener('error', function () {
-    veil.classList.add('hide');
-    fallback.classList.add('show');
-  });
+  }
+  v.addEventListener('error', showFallback);
+
+  init();
+  watchBuffer();
 })();
 </script>
 </body>
