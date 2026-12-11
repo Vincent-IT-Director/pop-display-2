@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#0b3a40" />
+<meta name="format-detection" content="telephone=no" />
+<meta name="description" content="REAL PACKAGING pop display assembly demo" />
+<title>REAL PACKAGING · POP Display Demo</title>
+<meta property="og:type" content="video.other" />
+<meta property="og:site_name" content="REAL PACKAGING" />
+<meta property="og:title" content="REAL PACKAGING · POP Display Demo" />
+<meta property="og:description" content="Watch how our POP display is assembled — 1 min 16 sec." />
+<meta property="og:image" content="https://vincent-it-director.github.io/pop-display-2/og.jpg" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:url" content="https://vincent-it-director.github.io/pop-display-2/" />
+<meta name="twitter:card" content="summary_large_image" />
+<link rel="apple-touch-icon" href="poster.jpg" />
+<style>
+  :root{
+    --teal:#16bccb;
+    --deep:#0b3a40;
+    --deep2:#082b30;
+    --orange:#ff8b3d;
+    --ink:#e8f6f7;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html{height:100%}
+  body{
+    min-height:100%;
+    min-height:100dvh;
+    background:
+      radial-gradient(90% 60% at 50% -10%, #10505a 0%, rgba(11,58,64,0) 70%),
+      linear-gradient(180deg,var(--deep) 0%,var(--deep2) 100%);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,"PingFang SC","Microsoft YaHei",sans-serif;
+    color:var(--ink);
+    display:flex;
+    flex-direction:column;
+    padding:calc(12px + env(safe-area-inset-top)) calc(14px + env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) calc(14px + env(safe-area-inset-left));
+    overflow-x:hidden;
+  }
+
+  /* ---------- header ---------- */
+  header{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    flex:0 0 auto;
+    padding:2px 2px 14px;
+  }
+  .brand{display:flex;align-items:center;gap:10px;min-width:0}
+  .mark{
+    width:34px;height:34px;flex:0 0 auto;
+    border-radius:9px;
+    background:linear-gradient(135deg,var(--teal),#0e8f9c);
+    display:flex;align-items:center;justify-content:center;
+    font-weight:800;font-size:17px;color:#052b30;
+    letter-spacing:-.5px;
+    box-shadow:0 6px 16px rgba(22,188,203,.35);
+  }
+  .name{
+    font-size:14px;font-weight:700;letter-spacing:.06em;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+  .sub{font-size:11px;opacity:.55;letter-spacing:.1em;margin-top:1px}
+  .badge{
+    flex:0 0 auto;
+    font-size:10.5px;letter-spacing:.09em;text-transform:uppercase;
+    padding:5px 9px;border-radius:999px;
+    border:1px solid rgba(22,188,203,.4);
+    color:var(--teal);
+    background:rgba(22,188,203,.08);
+  }
+
+  /* ---------- player ---------- */
+  main{
+    flex:1 1 auto;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    min-height:0;
+    padding:2px 0 12px;
+  }
+  .frame{
+    position:relative;
+    width:100%;
+    max-width:940px;
+    aspect-ratio:16/9;
+    background:#000;
+    border-radius:16px;
+    overflow:hidden;
+    box-shadow:0 26px 70px rgba(0,0,0,.55), 0 0 0 1px rgba(22,188,203,.18);
+  }
+  .frame.portrait{
+    aspect-ratio:9/16;
+    max-width:400px;
+    width:auto;
+    height:100%;
+    max-height:100%;
+  }
+  video{
+    display:block;
+    width:100%;height:100%;
+    object-fit:contain;
+    background:#000;
+  }
+  .veil{
+    position:absolute;inset:0;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    gap:16px;
+    background:linear-gradient(180deg,rgba(0,0,0,.28),rgba(0,0,0,.52));
+    transition:opacity .32s ease, visibility .32s ease;
+    cursor:pointer;
+  }
+  .veil.hide{opacity:0;visibility:hidden;pointer-events:none}
+  .playbtn{
+    width:78px;height:78px;border-radius:50%;
+    border:none;cursor:pointer;
+    background:var(--teal);
+    display:flex;align-items:center;justify-content:center;
+    box-shadow:0 12px 34px rgba(22,188,203,.5);
+    transition:transform .18s ease;
+    position:relative;
+  }
+  .playbtn:active{transform:scale(.94)}
+  .playbtn::after{
+    content:"";position:absolute;inset:-10px;border-radius:50%;
+    border:2px solid rgba(22,188,203,.45);
+    animation:pulse 2.2s ease-out infinite;
+  }
+  @keyframes pulse{
+    0%{transform:scale(.9);opacity:.9}
+    70%{transform:scale(1.25);opacity:0}
+    100%{opacity:0}
+  }
+  .playbtn svg{width:30px;height:30px;fill:#052b30;margin-left:4px}
+  .hint{
+    font-size:12.5px;letter-spacing:.14em;text-transform:uppercase;
+    color:rgba(232,246,247,.82);
+    text-shadow:0 1px 8px rgba(0,0,0,.6);
+  }
+
+  /* ---------- footer ---------- */
+  footer{
+    flex:0 0 auto;
+    display:flex;align-items:center;justify-content:center;
+    gap:10px;flex-wrap:wrap;
+    padding-top:4px;
+    font-size:12.5px;
+    opacity:.72;
+  }
+  footer a{
+    color:var(--ink);text-decoration:none;
+    border-bottom:1px solid rgba(22,188,203,.45);
+    padding-bottom:2px;
+  }
+  footer a:active{color:var(--teal)}
+  .sep{opacity:.4}
+
+  .fallback{
+    display:none;
+    position:absolute;inset:0;
+    align-items:center;justify-content:center;
+    flex-direction:column;gap:12px;
+    padding:24px;text-align:center;
+    background:rgba(8,43,48,.94);
+    font-size:13.5px;line-height:1.7;
+  }
+  .fallback.show{display:flex}
+  .fallback a{color:var(--teal);font-weight:700}
+
+  @media (max-width:480px){
+    .frame{border-radius:12px}
+    .playbtn{width:66px;height:66px}
+    .playbtn svg{width:26px;height:26px}
+    header{padding-bottom:10px}
+  }
+</style>
+</head>
+<body>
+
+  <header>
+    <div class="brand">
+      <!-- 换成真实 LOGO：把 .mark 整块替换为 <img src="logo.png" alt="logo" style="height:34px"> -->
+      <div class="mark">R</div>
+      <div>
+        <div class="name">REAL PACKAGING</div>
+        <div class="sub">POP Display Demo</div>
+      </div>
+    </div>
+    <div class="badge">01:16</div>
+  </header>
+
+  <main>
+    <div class="frame" id="frame">
+      <video id="v"
+             playsinline
+             webkit-playsinline
+             x5-playsinline
+             x5-video-player-type="h5"
+             preload="metadata"
+             poster="poster.jpg"
+             controls
+             controlsList="nodownload">
+        <source src="video.mp4" type="video/mp4" />
+      </video>
+
+      <div class="veil" id="veil">
+        <button class="playbtn" id="play" aria-label="Play video">
+          <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+        </button>
+        <div class="hint">Tap to play</div>
+      </div>
+
+      <div class="fallback" id="fallback">
+        <div>Your browser can't play this video inline.</div>
+        <div><a href="video.mp4" download>Tap here to download the MP4</a></div>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <a href="video.mp4" download>Download video</a>
+    <span class="sep">·</span>
+    <!-- 改成你的邮箱 -->
+    <a href="mailto:sales@realpkg.com">sales@realpkg.com</a>
+    <span class="sep">·</span>
+    <a href="https://www.realpkg.com" target="_blank" rel="noopener">realpkg.com</a>
+  </footer>
+
+<script>
+(function () {
+  var v        = document.getElementById('v');
+  var veil     = document.getElementById('veil');
+  var frame    = document.getElementById('frame');
+  var fallback = document.getElementById('fallback');
+
+  // 点击任意遮罩区域都能播（不只是按钮）
+  veil.addEventListener('click', function () {
+    var p = v.play();
+    if (p && p.catch) p.catch(function () { /* 自动播放被拦截时忽略 */ });
+  });
+
+  v.addEventListener('play',  function () { veil.classList.add('hide'); });
+  v.addEventListener('ended', function () { veil.classList.remove('hide'); });
+
+  // 竖屏视频自动切换画面比例，避免大片黑边
+  v.addEventListener('loadedmetadata', function () {
+    if (v.videoHeight > v.videoWidth) frame.classList.add('portrait');
+  });
+
+  // 编码不兼容 / 文件缺失时的兜底
+  v.addEventListener('error', function () {
+    veil.classList.add('hide');
+    fallback.classList.add('show');
+  });
+  var src = v.querySelector('source');
+  if (src) src.addEventListener('error', function () {
+    veil.classList.add('hide');
+    fallback.classList.add('show');
+  });
+})();
+</script>
+</body>
+</html>
